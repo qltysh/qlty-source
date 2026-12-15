@@ -60,6 +60,12 @@ mode = "comment"
 name = "default"
 default = true
 
+# Check this repo with the config it ships, so a change reaches this repo's
+# own PR before any other repo
+[[source]]
+name = "qlty-source"
+directory = "."
+
 [[plugin]]
 name = "markdownlint"
 mode = "comment"

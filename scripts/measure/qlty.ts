@@ -20,6 +20,36 @@ export type Variant = {
   errors: string[];
 };
 
+type Source = {
+  name?: string;
+  repository?: string;
+  directory?: string;
+  default?: boolean;
+};
+
+type ShownConfig = {
+  plugin?: { name: string; drivers?: string[] }[];
+  plugins?: {
+    definitions?: Record<string, { drivers?: Record<string, unknown> }>;
+  };
+};
+
+type Sarif = {
+  runs?: {
+    tool?: { driver?: { name?: string } };
+    results?: {
+      ruleId?: string;
+      message?: { text?: string };
+      locations?: {
+        physicalLocation?: {
+          artifactLocation?: { uri?: string };
+          region?: { startLine?: number };
+        };
+      }[];
+    }[];
+  }[];
+};
+
 // Points the repo at a local copy of qlty-source, adding the source when the
 // repo doesn't list it yet, as its joining PR would.
 async function writeConfig(
@@ -27,11 +57,11 @@ async function writeConfig(
   original: string | null,
   sourceDir: string,
 ) {
-  const config: Record<string, any> = original
-    ? Bun.TOML.parse(original)
-    : { config_version: "0" };
-  const sources: Record<string, any>[] = (config.source ?? []).filter(
-    (source: Record<string, any>) =>
+  const config = (
+    original ? Bun.TOML.parse(original) : { config_version: "0" }
+  ) as { source?: Source[] };
+  const sources = (config.source ?? []).filter(
+    (source) =>
       source.name !== "qlty-source" && source.repository !== QLTY_SOURCE_URL,
   );
   if (!sources.some((source) => source.default)) {
@@ -54,7 +84,7 @@ async function enabledPlugins(
     .cwd(repoDir)
     .quiet()
     .text();
-  const config = Bun.YAML.parse(shown) as Record<string, any>;
+  const config = Bun.YAML.parse(shown) as ShownConfig;
   const all: string[] = [];
   const formatters: string[] = [];
   for (const plugin of config.plugin ?? []) {
@@ -63,7 +93,7 @@ async function enabledPlugins(
     const drivers = config.plugins?.definitions?.[plugin.name]?.drivers ?? {};
     const enabled: string[] = plugin.drivers ?? ["ALL"];
     const formats = Object.entries(drivers).some(
-      ([name, driver]: [string, any]) =>
+      ([name, driver]) =>
         (enabled.includes("ALL") || enabled.includes(name)) &&
         JSON.stringify(driver).includes('"formatter"'),
     );
@@ -72,14 +102,14 @@ async function enabledPlugins(
   return { all, formatters };
 }
 
-function parseSarif(sarif: any): Finding[] {
-  return (sarif.runs ?? []).flatMap((run: any) =>
-    (run.results ?? []).map((result: any) => {
+function parseSarif(sarif: Sarif): Finding[] {
+  return (sarif.runs ?? []).flatMap((run) =>
+    (run.results ?? []).map((result) => {
       const location = result.locations?.[0]?.physicalLocation;
       const [tool, ...rule] = String(result.ruleId ?? "").split(":");
       return {
         tool:
-          run.tool?.driver?.name === "qlty" || !run.tool?.driver?.name
+          !run.tool?.driver?.name || run.tool.driver.name === "qlty"
             ? tool
             : run.tool.driver.name,
         rule: rule.join(":") || tool,

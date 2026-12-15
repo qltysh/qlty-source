@@ -1,8 +1,18 @@
 import { $ } from "bun";
 import { existsSync } from "node:fs";
 
-async function github(path: string, token: string | undefined): Promise<any[]> {
-  const items: any[] = [];
+type Repo = { full_name: string; archived: boolean };
+
+type PropertyValues = {
+  repository_full_name: string;
+  properties: { property_name: string; value: string | null }[];
+};
+
+async function github<T>(
+  path: string,
+  token: string | undefined,
+): Promise<T[]> {
+  const items: T[] = [];
   for (let page = 1; ; page++) {
     const response = await fetch(
       `https://api.github.com${path}?per_page=100&page=${page}`,
@@ -17,7 +27,7 @@ async function github(path: string, token: string | undefined): Promise<any[]> {
       throw new Error(
         `GitHub ${path}: ${response.status} ${await response.text()}`,
       );
-    const batch = await response.json();
+    const batch = (await response.json()) as T[];
     items.push(...batch);
     if (batch.length < 100) return items;
   }
@@ -28,16 +38,19 @@ export async function orgRepos(
   types: string[] | undefined,
   token: string | undefined,
 ): Promise<string[]> {
-  const repos = (await github(`/orgs/${org}/repos`, token)).filter(
+  const repos = (await github<Repo>(`/orgs/${org}/repos`, token)).filter(
     (repo) => !repo.archived,
   );
   if (!types) return repos.map((repo) => repo.full_name);
   const typeByRepo = new Map<string, string>();
-  for (const entry of await github(`/orgs/${org}/properties/values`, token)) {
+  for (const entry of await github<PropertyValues>(
+    `/orgs/${org}/properties/values`,
+    token,
+  )) {
     const type = entry.properties.find(
-      (property: any) => property.property_name === "Type",
+      (property) => property.property_name === "Type",
     )?.value;
-    typeByRepo.set(entry.repository_full_name, type);
+    typeByRepo.set(entry.repository_full_name, type ?? "");
   }
   return repos
     .filter((repo) => types.includes(typeByRepo.get(repo.full_name) ?? ""))

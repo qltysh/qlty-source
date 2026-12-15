@@ -50,12 +50,13 @@ if (!values.repos === !values.org) {
 
 const token = process.env.GITHUB_TOKEN;
 const sourceRoot = resolve(import.meta.dir, "..");
-const workdir = resolve(values.out!);
+const { base: baseRef, head: headRef, out } = values;
+const workdir = resolve(out);
 const onlyPlugins = values.plugins?.split(",").filter(Boolean);
 
 const repos = values.org
   ? await orgRepos(values.org, values.type?.split(","), token)
-  : (await Bun.file(values.repos!).text())
+  : (await Bun.file(values.repos ?? "").text())
       .split("\n")
       .map((line) => line.trim())
       .filter((line) => line && !line.startsWith("#"));
@@ -91,16 +92,16 @@ for (const repo of repos) {
       ? await measure(
           repoDir,
           original,
-          values.base!,
-          await exportSource(values.base!),
+          baseRef,
+          await exportSource(baseRef),
           onlyPlugins,
         )
       : await measure(repoDir, original, "today", null, onlyPlugins);
     const head = await measure(
       repoDir,
       original,
-      values.head!,
-      await exportSource(values.head!),
+      headRef,
+      await exportSource(headRef),
       onlyPlugins,
     );
     const added = difference(head.findings, base.findings);
@@ -147,7 +148,7 @@ for (const repo of repos) {
 }
 
 const table = [
-  `Before: qlty-source \`${values.base}\` where listed, else the repo's own config. After: qlty-source \`${values.head}\`${onlyPlugins ? `. Plugins: ${onlyPlugins.join(", ")}` : ""}.`,
+  `Before: qlty-source \`${baseRef}\` where listed, else the repo's own config. After: qlty-source \`${headRef}\`${onlyPlugins ? `. Plugins: ${onlyPlugins.join(", ")}` : ""}.`,
   "",
   "| Repo | Lists qlty-source | Findings before | Findings after | New | Files with new | Gone | Files newly reformatted | Errors |",
   "|---|---|---|---|---|---|---|---|---|",
