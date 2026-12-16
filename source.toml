@@ -37,14 +37,9 @@ version = "2.5.6"
 drivers = ["lint"]
 
 [[plugin]]
-name = "knip"
-
-[[plugin]]
-name = "tsc"
-version = "5.5.2"
-
-[[plugin]]
 name = "terraform"
+# `terraform validate` needs `terraform init` to have installed the modules and providers
+drivers = ["format"]
 
 [[plugin]]
 name = "clippy"
