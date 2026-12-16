@@ -37,11 +37,6 @@ version = "2.5.6"
 drivers = ["lint"]
 
 [[plugin]]
-name = "stylelint"
-version = "15.10.3"
-extra_packages = ["stylelint-config-standard-scss@11.0.0"]
-
-[[plugin]]
 name = "knip"
 
 [[plugin]]
