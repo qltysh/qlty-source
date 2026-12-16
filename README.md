@@ -24,3 +24,28 @@ Alternatively, you can use a branch instead of a tag:
 ```
 
 Using one vs the other will depend on whether you want repositories to "opt-in" to changes in the standardized config (by bumping the tag), or receive them automatically (by specifying a branch).
+
+## Measuring a change before it merges
+
+Every repo that lists this source gets a change on its next analysis, so measure
+what a change does before merging it. `scripts/measure.ts` runs `qlty check` and
+`qlty fmt` on each repo with this source before and after the change, and
+reports new findings and newly reformatted files per repo. It needs
+[Bun](https://bun.sh) and the Qlty CLI on your `PATH`.
+
+```sh
+# Repos listed in a file, one owner/name per line
+GITHUB_TOKEN=... bun scripts/measure.ts --repos repos.txt \
+  --head my-branch --plugins eslint,biome
+
+# Every repo in an org whose Type custom property matches
+GITHUB_TOKEN=... bun scripts/measure.ts --org my-org \
+  --type Application,Library --head my-branch
+```
+
+For a repo that already lists this source, "before" is this source at `--base`
+(default `main`). For a repo that doesn't, "before" is the repo's own config, so
+the result is what joining this source would add. `--plugins` limits the run to
+the plugins the change touches. Results go to a temporary directory outside this
+repo, or to `--out`: a `summary.md` table and one JSON file per repo listing
+each finding.

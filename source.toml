@@ -32,9 +32,9 @@ name = "dotenv-linter"
 name = "ripgrep"
 
 [[plugin]]
-name = "eslint"
-version = "8.57.1"
-package_file = ".qlty/configs/package.json"
+name = "biome"
+version = "2.5.6"
+drivers = ["lint"]
 
 [[plugin]]
 name = "stylelint"
