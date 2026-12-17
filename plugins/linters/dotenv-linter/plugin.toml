@@ -1,0 +1,5 @@
+config_version = "0"
+
+# Sorting keys moves them away from the comments that describe them.
+[plugins.definitions.dotenv-linter.drivers.format]
+script = "dotenv-linter fix --quiet --ignore-checks UnorderedKey ${target}"

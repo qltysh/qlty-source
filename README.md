@@ -25,6 +25,12 @@ Alternatively, you can use a branch instead of a tag:
 
 Using one vs the other will depend on whether you want repositories to "opt-in" to changes in the standardized config (by bumping the tag), or receive them automatically (by specifying a branch).
 
+## Shared config files
+
+The linter config files in [`configs/`](configs) apply to every repo that lists
+this source. A repo's own copy at its root replaces the shared file, and the
+shared file replaces a copy under `.qlty/configs/`.
+
 ## Template config files
 
 tsc, mypy and clippy need a repo's dependencies installed, so they run in each
