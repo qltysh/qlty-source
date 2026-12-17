@@ -152,7 +152,9 @@ export async function measure(
     "--filter",
     all.join(","),
   ];
-  const check = await $`qlty check ${flags} --no-fail --sarif`
+  // Qlty's result cache keys a source's exported config file by its path, not
+  // its contents, so a cached run would hide a change to that file.
+  const check = await $`qlty check ${flags} --no-cache --no-fail --sarif`
     .cwd(repoDir)
     .quiet()
     .nothrow();
