@@ -58,3 +58,13 @@ name = "shfmt"
 
 [[plugin]]
 name = "yamllint"
+
+# Keep only definitions with exported_config_paths in this file. On Qlty CLI
+# 0.681.0 and earlier, a definition without them that sorts first (such as
+# dotenv-linter) stops every later one from finding its exported file. Other
+# definitions go in plugins/linters/<name>/plugin.toml.
+[plugins.definitions.markdownlint]
+exported_config_paths = ["configs/.markdownlint.json"]
+
+[plugins.definitions.yamllint]
+exported_config_paths = ["configs/.yamllint.yaml"]
