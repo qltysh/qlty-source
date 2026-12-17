@@ -1,0 +1,20 @@
+# Clippy settings for repos that use the qlty-source config.
+# Copy these tables into the repo's root Cargo.toml unchanged, and add
+#   [lints]
+#   workspace = true
+# to each crate's Cargo.toml. A crate that isn't in a workspace uses
+# [lints.rust] and [lints.clippy] instead. A repo can add stricter lints, such
+# as the pedantic group, but not turn off or loosen these.
+#
+# Run clippy in CI with warnings as errors:
+#   cargo clippy --workspace --all-targets --locked -- -D warnings
+
+# Clippy's default lints stay on: correctness at deny, and suspicious, style,
+# complexity and perf at warn. These add to them.
+[workspace.lints.clippy]
+# Debugging and placeholder code that shouldn't merge
+dbg_macro = "warn"
+todo = "warn"
+unimplemented = "warn"
+# Every unsafe block says why it's sound
+undocumented_unsafe_blocks = "warn"

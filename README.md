@@ -25,6 +25,12 @@ Alternatively, you can use a branch instead of a tag:
 
 Using one vs the other will depend on whether you want repositories to "opt-in" to changes in the standardized config (by bumping the tag), or receive them automatically (by specifying a branch).
 
+## Template config files
+
+tsc, mypy and clippy need a repo's dependencies installed, so they run in each
+repo's CI rather than through Qlty. Their strict settings live in
+[`templates/`](templates/README.md), and each repo keeps a copy.
+
 ## Measuring a change before it merges
 
 Every repo that lists this source gets a change on its next analysis, so measure
