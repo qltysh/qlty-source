@@ -42,9 +42,6 @@ name = "terraform"
 drivers = ["format"]
 
 [[plugin]]
-name = "clippy"
-
-[[plugin]]
 name = "rustfmt"
 
 [[plugin]]
