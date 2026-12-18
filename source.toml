@@ -5,6 +5,13 @@ rust = "nightly"
 [smells]
 mode = "comment"
 
+# tsconfig.strict.json sets noPropertyAccessFromIndexSignature, which requires
+# the bracket access this rule asks to replace. A triage rule applies whether
+# or not a repo keeps its own biome.json.
+[[triage]]
+match.rules = ["biome:lint/complexity/useLiteralKeys"]
+set.ignored = true
+
 [[plugin]]
 name = "checkov"
 skip_upstream = true
